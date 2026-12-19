@@ -56,19 +56,11 @@ The designated coordinator reads `../fleet/docs/skills/coordinator.md` before pl
 
 ## Gates
 
-Each line is a gate and what it checks. [docs/policies/gates.md](docs/policies/gates.md) holds each one in full, with its bound and the reasoning behind it: read a gate's entry there before changing the gate or relying on it.
-
-- **Node 24**, pinned by `.nvmrc` and by `engines.node` in `package.json`; run against v24.18.1. A version mismatch here is not a code failure, so check it before reading a red gate as one.
-- **`npm run gates` is the gate**, and it passes on the tree that is handed back or lands. It runs seven commands in a fixed order — the four static checks, then the tests, then the two measurements — and stops at the first that fails; each is also runnable alone: `npm run typecheck` (`tsc --noEmit`, `strict` plus `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`), `npm run gate:boundaries`, `npm run gate:banned-apis`, `npm run gate:work-plans`, `npm test` (`node --test`), `npm run verify`, `npm run verify:run`.
-- **`npm run gate:boundaries`** fails when anything under `src/engine/` imports from `src/content/`, `src/render/`, `src/ui/` or `tools/`, or when anything under `src/engine/` or `src/run/` references a global that only `lib.dom` declares or names `localStorage`, `sessionStorage` or `indexedDB`.
-- **`npm run gate:banned-apis`** covers four hidden inputs, under two rules with different scopes.
-- **`npm run gate:work-plans`** fails when a `plan.md` under `docs/work/` is one `work-docs.mjs create` would refuse.
-- **`npm run verify`** re-runs the placement measurement over 400 seeds at the `even` encounter and exits non-zero on any of four things.
-- **`npm run verify:run`** re-runs the whole-run measurement over 200 seeds and exits non-zero on any of eleven things.
+- **`npm run gates`** runs the full gate chain in order (`typecheck`, `gate:boundaries`, `gate:banned-apis`, `gate:work-plans`, `test`, `verify`, `verify:run`); each gate's bounds live in its own source header and `package.json`.
 - **`npm run audit`** (`npm audit --audit-level=high`) is the dependency-audit gate; re-run it on any dependency change.
-- **There is no lint gate and no format gate, because this repo has no linter and no formatter.** Do not write either line here until the tool is installed and has been run once. A Gate written ahead of its command is the specific failure this section exists to prevent.
-- A change to `docs/design/` restates the affected rule as a concrete play example — the exact sequence, the numbers, the resulting board — because a mechanic that cannot be walked through by hand is not yet specified. `npm run sync-canon` from `../fleet` must stay green when this file changes.
-- Simulation is this repo's instrument, and it has three runners: `npm run measure` (is placement a decision, at four preset encounters), `npm run measure:run` (how far a whole run gets), and `npm run measure:ablate` (what each cascade trait is worth, at a baseline matched by reading the enemy hero's Health as a continuous dial). One of them is the first probe for any balance or rules question, and a scratch script that re-implements combat instead of calling it is not evidence.
+- **No lint or format gate** is installed in this repo; do not cite one until a real command exists.
+- A change to `docs/design/` restates the affected rule as a concrete play example — the exact sequence, the numbers, the resulting board — because a mechanic that cannot be walked through by hand is not yet specified.
+- Simulation runners: `npm run measure`, `npm run measure:run`, and `npm run measure:ablate` are the first probe for any balance or rules question.
 
 ## Invariants & boundaries
 
@@ -83,6 +75,5 @@ Each line is a gate and what it checks. [docs/policies/gates.md](docs/policies/g
 
 - One card, one entry, one id. Ids are stable forever — a rebalanced card keeps its id, a redesigned card gets a new one, and ids are never reused.
 - Design docs state a mechanic's *purpose* — the decision it puts in front of the player — alongside its rules. A mechanic with no decision attached is a candidate for deletion.
-- Devlog per canon: `docs/devlog/summary.md`, newest first, with detail in `docs/devlog/detailed/`.
 - `README.md` stays user-facing: what the game is and how to run it.
-- `ARCHITECTURE.md` holds module boundaries, the resolution-queue contract, the balance metrics, and the delegation plan. `docs/design/` holds the game; `ARCHITECTURE.md` holds what builds it. A change to module boundaries or the resolver's ordering belongs there, not in a work-unit plan.
+- `ARCHITECTURE.md` holds module boundaries, the resolution-queue contract, and the balance metrics. `docs/design/` holds the game; `ARCHITECTURE.md` holds what builds it. A change to module boundaries or the resolver's ordering belongs there, not in a work-unit plan.
