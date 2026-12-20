@@ -1,14 +1,12 @@
 # Local rules — cards
 
-Rules that are true for this repo and are not fleet canon. The fleet constitution's core lives in the `FLEET-CANON` block of AGENTS.md and is never edited here; the rest of it is in `../fleet/docs/skills/coordinator.md` and `../fleet/docs/work-rules.md`.
+Repo-specific rules for `cards`; fleet-wide rules live in `../fleet/FLEET.md`.
 
-Each line below is one rule, linked to the file that holds it in full with what it was learned from; open that file when the work reaches the rule.
-
-- [Balance measures options; it does not tune content toward a shape](rules/balance-measures-options.md)
-- [The engine reports what reached a target; the view decides what is worth saying](rules/engine-reports-view-decides.md)
-- [A change to a screen re-runs every probe that navigates to it](rules/screen-change-reruns-probes.md)
-- [A saved log is a list of indices into offers, so content retires it, not just format](rules/saved-log-retired-by-content.md)
-- [Every input to the draft is in the log, or the log is a different run wearing its seed](rules/draft-inputs-in-the-log.md)
-- [A mutation runner's red is attributed to a failing line, and differenced against a measured green baseline](rules/mutation-runner-red.md)
-- [A gate whose subject is a list reads that list; it never restates it](rules/list-gate-reads-its-list.md)
-- [A sentence about what a gate catches is written from that gate's code](rules/gate-claims-from-gate-code.md)
+- **Balance measures options; it does not tune content toward a shape (owner):** Do not re-cost or rebalance cards to force a target board width or make a specific strategy viable; measurements describe what the rules produce (`docs/design/game.md`, `ARCHITECTURE.md`), and a weak option is information for the player rather than a pool defect. Changes to player-visible clarity (odds, enemy intent, card text) are not balance tuning.
+- **Engine reports what reached a target; view decides what is worth saying:** The resolver announces every effect that reached a target (including 0-dealt hits absorbed by Armour or 0-Power retaliations) and nothing about effects with no target. Deciding whether a 0-impact event is shown belongs in `src/render/` and `src/ui/` (`buildBeats`, `src/render/odds.ts`; `test/render-view.test.ts`), never in `apply`.
+- **Screen changes re-run affected UI probes:** Because `tools/ui-probe/` (`play.ts`, `run.ts`, `pick.ts`, `icons.ts`) runs outside `npm run gates`, any change to initial screens, element IDs, `data-` attributes, or screen flow must re-run every probe that navigates those screens in the same session.
+- **Saved logs are retired by content, not only format:** Because `RunLog` stores offer indices rather than option snapshots, changing reward tables, shops, events, or card numbers retires older logs regardless of `RUN_LOG_FORMAT`. Golden migration fixtures must pin the content they were recorded against beside the test (`test/sigils.test.ts`) or be re-recorded with old logs deleted.
+- **Every draft input lives in the log:** Anything that determines shelf contents (such as `classId` and `unlocked` filter pairs) belongs in `RunLog` beside the seed — never read from live module state or current unlock profiles (`test/unlocks.test.ts`).
+- **Mutation runner reds are attributed and baseline-differenced:** Scratch mutation runners under `.probe/` must (1) run `node --test --test-reporter=tap` and require the expected test name on a `not ok N - <name>` line (never bare substring matching), (2) run each command unmutated first to confirm exit 0 and absence of the expected failure, (3) subtract baseline crash strings from crash guards, and (4) verify three self-probes before printing a summary: an uncompilable mutation (`NON-ZERO, REASON UNCONFIRMED`), a real mutation under an unrelated test name (`NON-ZERO, REASON UNCONFIRMED`), and that same mutation under a test it breaks (`RED`).
+- **List gates derive their list from the subject:** A gate covering every member of a set (traits, files, unions) must read its list from the AST, filesystem (`tsFilesUnder`), or `Object.keys` of a compiler-checked exhaustive `Record<Union, true>` — never a hand-retyped array — and assert the scan found its non-empty expected subject.
+- **Gate claims come from gate code:** Any statement of what a gate catches (`AGENTS.md`, gate headers, test names/messages, plans) must name only what the code actually compares and state its bounds; widen a claim only after widening the code.
